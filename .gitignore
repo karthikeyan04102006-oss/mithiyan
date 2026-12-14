@@ -1,0 +1,29 @@
+# Root non-project files
+Antigravity IDE.exe
+$RECYCLE.BIN/
+System Volume Information/
+
+# Environment
+.env
+.env.local
+
+# Python / Backend
+backend/venv/
+**/__pycache__/
+**/*.pyc
+.pytest_cache/
+backend/.pytest_cache/
+backend/storage/prooflens.db
+backend/storage/artifacts/*
+backend/storage/uploads/*
+!backend/storage/artifacts/.gitkeep
+!backend/storage/uploads/.gitkeep
+
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
