@@ -451,7 +451,7 @@ export default function UploadPage() {
                     alt={s.title}
                     className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                   />
-                  <span className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md bg-[var(--bg-card)]/95 border border-amber-300 dark:border-amber-500/40 text-amber-800 dark:text-amber-300 text-[10px] font-bold shadow-xs">
+                  <span className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md bg-[var(--bg-card)]/95 border border-amber-300 dark:border-amber-500/40 text-amber-800 dark:text-amber-300 text-[10px] font-bold shadow-sm">
                     {s.badge}
                   </span>
                 </div>

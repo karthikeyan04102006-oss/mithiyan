@@ -13,15 +13,23 @@ export function resolveApiUrl(path) {
 }
 
 async function parseJsonOrThrow(res) {
+  const contentType = res.headers.get("content-type") || "";
   let payload = null;
-  try {
-    payload = await res.json();
-  } catch {
-    payload = null;
+  if (contentType.includes("application/json")) {
+    try {
+      payload = await res.json();
+    } catch {
+      payload = null;
+    }
   }
   if (!res.ok) {
     const message = payload?.error || `Request failed with status ${res.status}`;
     throw new Error(message);
+  }
+  if (!payload || typeof payload !== "object") {
+    throw new Error(
+      "Backend API unreachable (non-JSON response). Ensure Flask is running or set VITE_API_BASE_URL."
+    );
   }
   return payload;
 }
