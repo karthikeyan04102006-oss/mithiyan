@@ -8,7 +8,7 @@ import cv2
 import numpy as np
 from PIL import Image, ImageDraw, PngImagePlugin
 
-from services.storage_service import SAMPLES_DIR
+from services.storage_service import BUNDLED_SAMPLES_DIR, SAMPLES_DIR
 
 
 def _build_scene_base(width: int = 800, height: int = 540) -> np.ndarray:
@@ -129,6 +129,10 @@ def ensure_sample_images() -> List[Dict[str, str]]:
         rgb.save(edited_png_path, format="PNG", pnginfo=pnginfo)
 
     for item in samples_meta:
+        bundled = BUNDLED_SAMPLES_DIR / item["id"]
+        target = SAMPLES_DIR / item["id"]
+        if not target.exists() and bundled.is_file():
+            target.write_bytes(bundled.read_bytes())
         item["url"] = f"/api/samples/{item['id']}"
 
     return samples_meta
@@ -136,8 +140,11 @@ def ensure_sample_images() -> List[Dict[str, str]]:
 
 def get_sample_path(sample_id: str) -> Path | None:
     """Safely resolve a requested sample filename."""
-    ensure_sample_images()
     safe_name = Path(sample_id).name
+    bundled = BUNDLED_SAMPLES_DIR / safe_name
+    if bundled.is_file() and bundled.parent == BUNDLED_SAMPLES_DIR:
+        return bundled
+    ensure_sample_images()
     target = SAMPLES_DIR / safe_name
     if target.is_file() and target.parent == SAMPLES_DIR:
         return target

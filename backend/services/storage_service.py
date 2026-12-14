@@ -7,7 +7,25 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-STORAGE_DIR = BASE_DIR / "storage"
+BUNDLED_SAMPLES_DIR = BASE_DIR / "storage" / "samples"
+
+
+def _resolve_writable_storage() -> Path:
+    """Use backend/storage locally, or /tmp/prooflens_storage on read-only serverless FS."""
+    if os.getenv("VERCEL") or os.getenv("AWS_LAMBDA_FUNCTION_NAME"):
+        return Path("/tmp/prooflens_storage")
+    candidate = BASE_DIR / "storage"
+    try:
+        candidate.mkdir(parents=True, exist_ok=True)
+        probe = candidate / ".write_test"
+        probe.write_text("ok", encoding="utf-8")
+        probe.unlink(missing_ok=True)
+        return candidate
+    except OSError:
+        return Path("/tmp/prooflens_storage")
+
+
+STORAGE_DIR = _resolve_writable_storage()
 UPLOADS_DIR = STORAGE_DIR / "uploads"
 ARTIFACTS_DIR = STORAGE_DIR / "artifacts"
 SAMPLES_DIR = STORAGE_DIR / "samples"

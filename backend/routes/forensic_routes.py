@@ -7,9 +7,14 @@ from pathlib import Path
 import cv2
 import numpy as np
 import PIL
-import sklearn
 from flask import Blueprint, jsonify, request, send_file, send_from_directory
 from werkzeug.utils import secure_filename
+
+try:
+    import sklearn
+    _SKLEARN_VERSION = sklearn.__version__
+except ImportError:
+    _SKLEARN_VERSION = "numpy-fallback"
 
 from models.ai_detector import get_ai_detector
 from services.analyzer_service import run_full_analysis
@@ -67,7 +72,7 @@ def health():
                 "opencv": cv2.__version__,
                 "pillow": PIL.__version__,
                 "numpy": np.__version__,
-                "scikit_learn": sklearn.__version__,
+                "scikit_learn": _SKLEARN_VERSION,
             },
             "max_upload_mb": MAX_MB,
         }

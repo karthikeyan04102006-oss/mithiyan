@@ -7,7 +7,11 @@ from typing import Any, Dict, List, Tuple
 import cv2
 import numpy as np
 from PIL import Image, ImageChops, ImageEnhance
-from sklearn.ensemble import IsolationForest
+
+try:
+    from sklearn.ensemble import IsolationForest
+except ImportError:
+    IsolationForest = None
 
 
 def _pil_to_base64_png(image: Image.Image) -> str:
@@ -107,13 +111,19 @@ def _detect_suspicious_regions(
     noise_mad = float(np.median(np.abs(noise_stds - noise_med))) + 1e-4
     noise_z = np.abs(noise_stds - noise_med) / (1.4826 * noise_mad)
 
-    # IsolationForest multivariate outlier score
+    # Multivariate anomaly score (IsolationForest when sklearn is available, NumPy robust distance fallback)
     iso_scores = np.zeros(len(blocks), dtype=np.float32)
     if len(blocks) >= 16 and float(np.std(features)) > 1e-6:
-        iso = IsolationForest(contamination=0.1, random_state=42, n_estimators=80)
-        iso.fit(features)
-        # decision_function: negative values are anomalies; invert so higher = more anomalous
-        iso_scores = -iso.decision_function(features)
+        if IsolationForest is not None:
+            iso = IsolationForest(contamination=0.1, random_state=42, n_estimators=80)
+            iso.fit(features)
+            # decision_function: negative values are anomalies; invert so higher = more anomalous
+            iso_scores = -iso.decision_function(features)
+        else:
+            med_vec = np.median(features, axis=0)
+            mad_vec = np.median(np.abs(features - med_vec), axis=0) * 1.4826 + 1e-4
+            z_mat = np.abs(features - med_vec) / mad_vec
+            iso_scores = (np.mean(z_mat, axis=1) - 1.5).astype(np.float32) * 0.12
 
     # Identify candidate anomalous blocks (requires meaningful absolute ELA elevation too)
     global_ela_std = float(np.std(ela_means))
